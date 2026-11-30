@@ -123,10 +123,10 @@ also limit it. A good model, and cheap to run.
 The UNET was trained on multi temporal image pairs.
 (3 best pairs within ~90-120 days pre/post and all thier valid permutations)
 It tends to perform very well and was measured with a ~90% IOU
-on held put fires. it was only trained on fires greater than 250 acres.
+on held out fires. it was only trained on fires greater than 250 acres.
 
 Both models used refined WFIGS permiters. by taking a rough final perimeter and 
-refining it using dnbr we can more readily isolate the positve burn signal and reduce unburned island noise.
+refining it using dnbr we can more readily isolate the positve burn signal and reduce unburned island noise inherent in field perimeters.
 
 ## License
 
