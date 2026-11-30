@@ -112,6 +112,22 @@ unet.edit_polygons(fire=fire, bands=("red", "green", "blue"))
 This opens a map with the scene under the polygons. You can move vertices, reshape
 polygons or delete them, then call `export_polygons()` when you're done.
 
+## Model Performance 
+The library currently ships with access to two pretrained models as shown above.
+
+The XGBoost model performs better than un tuned threshholding in 
+most cases and has an IOU of ~70%. It tends to fail in scenes where having a lot of context would be beneficial.
+e.g. fields. It's reliance on computed features (dnbr, rbr, etc...) 
+also limit it. A good model, and cheap to run.
+
+The UNET was trained on multi temporal image pairs.
+(3 best pairs within ~90-120 days pre/post and all thier valid permutations)
+It tends to perform very well and was measured with a ~90% IOU
+on held put fires. it was only trained on fires greater than 250 acres.
+
+Both models used refined WFIGS permiters. by taking a rough final perimeter and 
+refining it using dnbr we can more readily isolate the positve burn signal and reduce unburned island noise.
+
 ## License
 
 MIT
