@@ -1,6 +1,5 @@
 import json
 from abc import ABC, abstractmethod
-from collections.abc import Iterable
 import geopandas as gp
 
 import numpy as np

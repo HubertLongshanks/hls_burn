@@ -5,7 +5,6 @@ from collections.abc import Collection, Iterable, Mapping
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
 
 import odc.stac
 from odc.geo.xr import rasterize
@@ -14,7 +13,6 @@ import rasterio
 import shapely
 import pystac
 import pystac_client
-import requests
 import xarray as xr
 import yaml
 from odc.geo.geom import Geometry
