@@ -5,11 +5,17 @@
 ![burn segmentation in notebooks](segment.png)
 
 Map burn scars from a pre-fire and a post-fire scene of NASA's Harmonized Landsat
-Sentinel-2 (HLS, 30 m). Scenes are searched and read from Microsoft Planetary Computer,
+Sentinel-2 (HLS, 30 m). Scenes are searched and read from Microsoft Planetary Computer and we only pick the clearest ones in a given date range for your AOI,
 so all you need is an area and the fire's dates.
 
+This library is intended to be a full-cycle solution for moderately technical staff.
+we support the full workflow from getting the best imagery available to segmentation and editing of the burn scar.
+Because the library is built to work off of bi-temporal image pairs and automaically ignores
+water, snow, ice and other such occlusions. We can offer performance that typically exceeds single image methods without adding significant user compelxity.
+You can go from AOI to vector boundary in under a minute.
+
 There are three segmenters, and they all work the same way: `segment()` gives a class
-raster, `polygonize()` gives a GeoDataFrame.
+raster, `polygonize()` gives a GeoDataFrame. You can also export results as raster masks.
 
 | segmenter | method | classes |
 |---|---|---|
@@ -31,7 +37,7 @@ Python 3.11+.
 ## Usage
 
 The steps below follow `examples.ipynb`, which maps a February 2026 fire near Lake
-Okeechobee.
+Okeechobee. If you're curious, follow along with that notebook as a guide for the library. 
 
 ### Get scenes
 
