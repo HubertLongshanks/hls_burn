@@ -1,5 +1,9 @@
 # hls-burn
 
+![false color mapping in notebooks](false_colour.png)
+
+![burn segmentation in notebooks](segment.png)
+
 Map burn scars from a pre-fire and a post-fire scene of NASA's Harmonized Landsat
 Sentinel-2 (HLS, 30 m). Scenes are searched and read from Microsoft Planetary Computer,
 so all you need is an area and the fire's dates.
