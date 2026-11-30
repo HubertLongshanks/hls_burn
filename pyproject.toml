@@ -1,0 +1,88 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]  # 77+: SPDX license expressions
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hls-burn"
+dynamic = ["version"]  # from hls_burn/__init__.py
+description = "Burn scar mapping from pre/post-fire HLS (Harmonized Landsat Sentinel-2) scenes"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["wildfire", "burn scar", "dNBR", "HLS", "Landsat", "Sentinel-2", "remote sensing", "segmentation"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: GIS",
+    "Topic :: Scientific/Engineering :: Image Recognition",
+]
+# minimums are the versions this was developed and tested with
+dependencies = [
+    "numpy>=2.5",
+    "scipy>=1.18",
+    "pandas>=3.0",
+    "xarray>=2026.9",
+    "rioxarray>=0.19",
+    "rasterio>=1.5",
+    "geopandas>=1.1",
+    "shapely>=2.1",
+    "pyproj>=3.7",
+    "pyogrio>=0.13",
+    "opencv-python-headless>=5.0", 
+    "odc-stac>=0.5",
+    "odc-geo>=0.5",
+    "pystac>=1.16",
+    "pystac-client>=0.9",
+    "planetary-computer>=1.0",
+    "requests>=2.34",
+    "PyYAML>=6.0",
+    "matplotlib>=3.11",
+    "xgboost>=3.2",  # default SklearnSegmenter model (model.ubj, saved with 3.2)
+]
+
+[project.optional-dependencies]
+
+# DeepSegmenter (U-Net downloaded from Hugging Face)
+deep = [
+    "torch>=2.13",
+    "segmentation-models-pytorch>=0.5",
+    "huggingface-hub>=1.29",
+    "safetensors>=0.8",
+]
+
+# Segmenter.edit_polygons() (live notebook editor) and edit_polygons_html()
+map = [
+    "ipyleaflet>=0.20",
+    "ipywidgets>=8.1",
+    "xyzservices>=2026.9",
+    "folium>=0.20",
+    "pillow>=12.3",
+]
+
+# training SklearnSegmenter with your own scikit-learn estimator
+sklearn = ["scikit-learn>=1.9"]
+
+all = ["hls-burn[deep,map,sklearn]"]
+
+[project.urls]
+"U-Net model" = "https://huggingface.co/hughbertlongshanks/unet-burn-hls"
+
+# This folder is the package itself: map the import name hls_burn onto it, so the code
+# can stay where it is (and keep importing as hls_burn.* from the repo root).
+[tool.setuptools]
+package-dir = { "hls_burn" = "." }
+packages = ["hls_burn", "hls_burn.data", "hls_burn.segmenters", "hls_burn.utils"]
+# data files come only from [tool.setuptools.package-data] below (default_xgb_tree/ is a
+# data folder, not a package)
+include-package-data = false
+
+[tool.setuptools.dynamic]
+version = { attr = "hls_burn.__version__" }
+
+[tool.setuptools.package-data]
+"hls_burn.utils" = ["pc_config.yaml"]
+"hls_burn.segmenters" = ["default_xgb_tree/*.ubj", "default_xgb_tree/*.json"]

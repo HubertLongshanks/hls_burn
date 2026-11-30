@@ -1,0 +1,101 @@
+{
+  "created": "2026-11-29T18:35:14",
+  "estimator": "xgboost.XGBClassifier",
+  "estimator_params": {
+    "objective": "binary:logistic",
+    "base_score": null,
+    "booster": null,
+    "callbacks": null,
+    "colsample_bylevel": null,
+    "colsample_bynode": null,
+    "colsample_bytree": null,
+    "device": null,
+    "early_stopping_rounds": null,
+    "enable_categorical": false,
+    "eval_metric": null,
+    "feature_types": null,
+    "feature_weights": null,
+    "gamma": null,
+    "grow_policy": "lossguide",
+    "importance_type": null,
+    "interaction_constraints": null,
+    "learning_rate": 0.1,
+    "max_bin": 255,
+    "max_cat_threshold": null,
+    "max_cat_to_onehot": null,
+    "max_delta_step": null,
+    "max_depth": 0,
+    "max_leaves": 31,
+    "min_child_weight": null,
+    "missing": NaN,
+    "monotone_constraints": null,
+    "multi_strategy": null,
+    "n_estimators": 300,
+    "n_jobs": 8,
+    "num_parallel_tree": null,
+    "random_state": 0,
+    "reg_alpha": null,
+    "reg_lambda": null,
+    "sampling_method": null,
+    "scale_pos_weight": null,
+    "subsample": null,
+    "tree_method": "hist",
+    "validate_parameters": null,
+    "verbosity": null
+  },
+  "class_weighting": "balanced sample weights (sklearn.utils.class_weight.compute_sample_weight)",
+  "n_iter_fitted": 300,
+  "classes": [
+    0,
+    1
+  ],
+  "labels": {
+    "0": "unburned (outside WFIGS perimeter, or inside with dNBR < 0.0)",
+    "1": "burned (inside perimeter and dNBR >= 0.0)"
+  },
+  "label_refinement_dnbr": 0.0,
+  "segmenter": {
+    "class": "hls_burn.segmenters.scikit_segmenter.SklearnSegmenter",
+    "features": [
+      "dnbr",
+      "dnbr2",
+      "rbr",
+      "rdnbr",
+      "nbr_pre",
+      "nbr_post",
+      "nbr2_pre",
+      "nbr2_post"
+    ],
+    "context": [
+      "dnbr",
+      "nbr_post"
+    ],
+    "windows": [
+      5,
+      9
+    ],
+    "ignore_band_m": 60.0,
+    "max_pixels_per_fire": 50000,
+    "random_state": 0,
+    "cutoff": 0.7
+  },
+  "training": {
+    "fires_used": 1000,
+    "fires_checked": 1150,
+    "fires_failing_label_check": 96,
+    "fires_with_other_burns_masked": 336,
+    "fire_selection": "incident_type == WF, final perimeter, acres >= 500, best pre and post scene each < 20% cloud/shadow/snow/missing, not in figures/eval100_enriched.csv; then label checks: dNBR inside-vs-outside AUC >= 0.75, median gap >= 0.05",
+    "other_burns": "pixels inside other WFIGS fires discovered between the pre and post image dates are left out of training",
+    "fire_order_seed": 2026,
+    "scenes": "pre_1.tif / post_1.tif (clearest scene per window) from the drive",
+    "fit_seconds": 263.1
+  },
+  "versions": {
+    "python": "3.11.15",
+    "scikit-learn": "1.8.0",
+    "xgboost": "3.2.0",
+    "numpy": "2.4.6",
+    "pandas": "3.0.3",
+    "joblib": "1.5.3"
+  }
+}

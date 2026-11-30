@@ -1,0 +1,94 @@
+# Settings for pc_utils.py (Microsoft Planetary Computer / HLS helpers) and the
+# Point PC_UTILS_CONFIG at another file to use a different config.
+
+stac_url: https://planetarycomputer.microsoft.com/api/stac/v1
+
+# Data type and nodata per HLS asset. HLS items carry no raster metadata, so
+# odc-stac can't infer these; values are read from the HLS v2.0 COG headers.
+hls_asset_types: &hls_assets
+  "*": {data_type: int16, nodata: -9999}  # reflectance (and L30 thermal B10/B11)
+  Fmask: {data_type: uint8, nodata: 255}
+  SAA: &angle {data_type: uint16, nodata: 40000}
+  SZA: *angle
+  VAA: *angle
+  VZA: *angle
+
+# Passed to odc.stac.load(stac_cfg=...), keyed by collection.
+stac_cfg:
+  hls2-s30: {assets: *hls_assets}
+  hls2-l30: {assets: *hls_assets}
+
+# Multiply stored integers by these to get physical values, keyed by collection
+# (B10 is cirrus reflectance in S30 but thermal in L30). Bands not listed
+# (e.g. Fmask) are left unscaled in their native dtype.
+angle_scales: &angle_scales {SAA: 0.01, SZA: 0.01, VAA: 0.01, VZA: 0.01}  # -> degrees
+
+scales:
+  hls2-s30:
+    <<: *angle_scales
+    B01: 0.0001
+    B02: 0.0001
+    B03: 0.0001
+    B04: 0.0001
+    B05: 0.0001
+    B06: 0.0001
+    B07: 0.0001
+    B08: 0.0001
+    B8A: 0.0001
+    B09: 0.0001
+    B10: 0.0001
+    B11: 0.0001
+    B12: 0.0001
+  hls2-l30:
+    <<: *angle_scales
+    B01: 0.0001
+    B02: 0.0001
+    B03: 0.0001
+    B04: 0.0001
+    B05: 0.0001
+    B06: 0.0001
+    B07: 0.0001
+    B09: 0.0001
+    B10: 0.01  # thermal brightness temperature, degrees C
+    B11: 0.01
+
+# Bands present in both HLS collections, renamed to common names so S30 and
+# L30 scenes are interchangeable. (Red-edge bands exist only in S30.)
+common_bands:
+  hls2-s30: {B02: blue, B03: green, B04: red, B8A: nir, B11: swir1, B12: swir2, Fmask: Fmask}
+  hls2-l30: {B02: blue, B03: green, B04: red, B05: nir, B06: swir1, B07: swir2, Fmask: Fmask}
+
+# Fmask bits counted as unusable when ranking scenes.
+# HLS v2 bits: 1 cloud, 2 adjacent to cloud/shadow, 3 cloud shadow, 4 snow/ice,
+# 5 water, 6-7 aerosol level.
+fmask_bad_bits: [1, 2, 3, 4]
+
+fmask_water: [5]
+
+# Default class thresholds for ThresholdSegmenter (segmenters/classical_segmenter.py),
+# ascending. USGS dNBR severity (Key & Benson 2006); with these bins the class
+# codes are 0 enhanced regrowth high, 1 enhanced regrowth low, 2 unburned,
+# 3 low, 4 moderate-low, 5 moderate-high, 6 high.
+severity_bins: [-0.25, -0.10, 0.10, 0.27, 0.44, 0.66]
+
+# Default features for SklearnSegmenter (segmenters/scikit_segmenter.py): names
+# accepted by HLSFireData.compute (an index above, "<single index>_<pre|post>"
+# or "<pre|post>_<band>").
+default_features: [dnbr, dnbr2, rbr, rdnbr, nbr_pre, nbr_post, nbr2_pre, nbr2_post]
+
+# Per-band normalization for the burn U-Net (train_unet.py), shared by the pre and post
+# scene: (raw - mean) / std, with raw = HLS surface reflectance x 10000. Values are the
+# published Prithvi-EO-1.0 (Prithvi-100M) HLS statistics for B02-B07, keyed by our common
+# band names. https://huggingface.co/ibm-nasa-geospatial/Prithvi-EO-1.0-100M
+hls_normalization:
+  source: Prithvi-EO-1.0-100M
+  mean: {blue: 775.2290211032589, green: 1080.992780391705, red: 1228.5855250417867, nir: 2497.2022620507532, swir1: 2204.2139147975554, swir2: 1610.8324823273745}
+  std: {blue: 1281.526139861424, green: 1270.0297974547493, red: 1399.4802505642526, nir: 1368.3446143747644, swir1: 1291.6764008585435, swir2: 1154.505683480695}
+
+# DeepSegmenter("UNET") model: the Hugging Face repo (main branch) holding
+# model.safetensors + config.json (segmentation_models_pytorch) and preprocessing.json.
+deep_segmenter:
+  unet_repo: hughbertlongshanks/unet-burn-hls
+
+default_dec_tree:
+  path: default_xgb_tree/model.ubj  # relative to hls_burn/segmenters

@@ -1,0 +1,8 @@
+*.env
+__pycache__
+*.egg
+dist
+.vscode
+.DS_Store
+*.egg-info/
+hls_burn.egg-info/*
