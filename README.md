@@ -1,6 +1,6 @@
 # hls-burn
 
-![false color mapping in notebooks](false_colour.png)
+![false colour mapping in notebooks](false_colour.png)
 
 ![burn segmentation in notebooks](segment.png)
 
@@ -10,8 +10,8 @@ so all you need is an area and the fire's dates.
 
 This library is intended to be a full-cycle solution for moderately technical staff.
 we support the full workflow from getting the best imagery available to segmentation and editing of the burn scar.
-Because the library is built to work off of bi-temporal image pairs and automaically ignores
-water, snow, ice and other such occlusions. We can offer performance that typically exceeds single image methods without adding significant user compelxity.
+Because the library is built to work off of bi-temporal image pairs and automatically ignores
+water, snow, ice and other such occlusions. We can offer performance that typically exceeds single image methods without adding significant user complexity.
 You can go from AOI to vector boundary in under a minute.
 
 There are three segmenters, and they all work the same way: `segment()` gives a class
@@ -125,18 +125,18 @@ polygons or delete them, then call `export_polygons()` when you're done.
 ## Model Performance 
 The library currently ships with access to two pretrained models as shown above.
 
-The XGBoost model performs better than un tuned threshholding in 
+The XGBoost model performs better than untuned thresholding in 
 most cases and has an IOU of ~70%. It tends to fail in scenes where having a lot of context would be beneficial.
-e.g. fields. It's reliance on computed features (dnbr, rbr, etc...) 
+e.g. fields. Its reliance on computed features (dnbr, rbr, etc...) 
 also limit it. A good model, and cheap to run.
 
 The UNET was trained on multi temporal image pairs.
 (3 best pairs within ~90-120 days pre/post and all their valid permutations)
 It tends to perform very well and was measured with a 88% IOU
-on held out fires. it was only trained on fires greater than 100 acres. Note that fires commonly occur in similar areas over the years - this means it's quite a pain to seperate a split geographically. On a smaller fully disjoint set where we evaluate on the whole scene (very wide AOI) we got closer to 80% IOU. So the model does very well on tighter AOIs but you may find some degradation on very wide AOIs - this is mostly landcover change (tillage, forest removal). 
+on held out fires. it was only trained on fires greater than 100 acres. Note that fires commonly occur in similar areas over the years - this means it's quite a pain to separate a split geographically. On a smaller fully disjoint set where we evaluate on the whole scene (very wide AOI) we got closer to 80% IOU. So the model does very well on tighter AOIs but you may find some degradation on very wide AOIs - this is mostly landcover change (tillage, forest removal). 
 
-Both models used refined WFIGS permiters. by taking a rough final perimeter and 
-refining it using dnbr we can more readily isolate the positve burn signal and reduce unburned island noise inherent in field perimeters.
+Both models used refined WFIGS perimeters. by taking a rough final perimeter and 
+refining it using dnbr we can more readily isolate the positive burn signal and reduce unburned island noise inherent in field perimeters.
 
 ## License
 
