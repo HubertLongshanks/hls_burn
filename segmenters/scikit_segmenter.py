@@ -15,7 +15,9 @@ from hls_burn.utils.geom_utils import vectorize_raster, classify_raster
 DEFAULT_FEATURES: tuple[str, ...] = tuple(CONFIG["default_features"])
 # bundled default model; `default_dec_tree.path` in pc_config.yaml is relative to this
 # folder (hls_burn/segmenters), so it is found wherever the package is installed or run from
-DEFAULT_TREE_PATH: Path = Path(__file__).resolve().parent / CONFIG["default_dec_tree"]["path"]
+DEFAULT_TREE_PATH: Path = (
+    Path(__file__).resolve().parent / CONFIG["default_dec_tree"]["path"]
+)
 
 
 class SklearnSegmenter(Segmenter):
@@ -194,7 +196,9 @@ class SklearnSegmenter(Segmenter):
 
         return self
 
-    def segment(self, fire: HLSFireData, **kwargs) -> xarray.DataArray:
+    def segment(
+        self, fire: HLSFireData, flood_fill: bool = False, **kwargs
+    ) -> xarray.DataArray:
         """Burned (1) / unburned (0) / NODATA (255) on the scene grid.
 
         NODATA where any feature is missing. kwargs go to classify_raster
@@ -215,6 +219,7 @@ class SklearnSegmenter(Segmenter):
             raster=prob,
             valid_mask=valid,
             bins=np.array([self.cutoff], "float32"),
+            flood_fill=flood_fill,
             **kwargs,
         )
 

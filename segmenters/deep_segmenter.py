@@ -228,7 +228,9 @@ class DeepSegmenter(Segmenter):
 
         return prob[ph // 2 : ph // 2 + h, pw // 2 : pw // 2 + w]
 
-    def segment(self, fire: HLSFireData, **kwargs) -> xarray.DataArray:
+    def segment(
+        self, fire: HLSFireData, flood_fill: bool = False, **kwargs
+    ) -> xarray.DataArray:
         """Burned (1) / unburned (0) / NODATA (255) on the scene grid.
 
         Also stores the masked probabilities in `probability`. kwargs go to
@@ -254,6 +256,7 @@ class DeepSegmenter(Segmenter):
             raster=self.probability.values,
             valid_mask=valid,
             bins=np.array([self.cutoff], "float32"),
+            flood_fill=flood_fill,
             **kwargs,
         )
 

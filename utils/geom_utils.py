@@ -14,20 +14,27 @@ import warnings
 
 
 def fill_holes_multi_edge(
-    mask: np.ndarray, kernel_size: tuple[int, int] = (3, 3)
+    mask: np.ndarray,
+    valid: np.typing.NDArray[np.bool],
+    nodata: int,
+    kernel_size: tuple[int, int] = (3, 3),
 ) -> np.ndarray:
     """Close small gaps (morphological closing with a `kernel_size` rectangle),
     then fill enclosed holes in a binary mask. Returns the input dtype."""
     orig_dtype = mask.dtype
 
-    binary_uint8 = (mask > 0).astype(np.uint8)
+    binary_uint8 = ((mask > 0) & valid).astype(np.uint8)
 
     kernel = cv2.getStructuringElement(cv2.MORPH_RECT, kernel_size)
     closed = cv2.morphologyEx(binary_uint8, cv2.MORPH_CLOSE, kernel, iterations=1)
 
     filled = binary_fill_holes(closed)
 
-    return filled.astype(orig_dtype)
+    filled = filled.astype(orig_dtype)
+
+    filled[~valid] = nodata
+
+    return filled
 
 
 def sieve_raster(
@@ -148,6 +155,7 @@ def classify_raster(
     sieve_filter: bool = True,
     min_sieve_pixel_size: int = 10,  # 0.9 ha at 30 m
     sieve_connectivity: int = 8,
+    flood_fill: bool = False,
 ) -> np.typing.NDArray[np.uint8]:
     """Classify a continuous raster (e.g. dNBR) into class codes.
 
@@ -175,6 +183,7 @@ def classify_raster(
         min_sieve_pixel_size (int, optional): smallest patch to keep, in pixels.
             Defaults to 10.
         sieve_connectivity (int, optional): 8 or 4. Defaults to 8.
+        flood_fill (bool, optional): Flood fill the mask so that there are no internal holes (all polygons will be convex). Currently only should be true on binary rasters - multiclass not currently supported.
 
     Returns:
         np.typing.NDArray[np.uint8]: class codes, `nan_class` where nodata.
@@ -202,6 +211,11 @@ def classify_raster(
     not_nodata = valid_mask & ~(np.isnan(raster))
 
     classified[~not_nodata] = nan_class
+
+    if flood_fill:
+        classified = fill_holes_multi_edge(
+            mask=classified, valid=not_nodata, nodata=nan_class
+        )
 
     if sieve_filter:
         classified = sieve_raster(
