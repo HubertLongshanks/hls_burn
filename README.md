@@ -131,9 +131,9 @@ e.g. fields. It's reliance on computed features (dnbr, rbr, etc...)
 also limit it. A good model, and cheap to run.
 
 The UNET was trained on multi temporal image pairs.
-(3 best pairs within ~90-120 days pre/post and all thier valid permutations)
-It tends to perform very well and was measured with a (revising) IOU
-on held out fires. it was only trained on fires greater than 250 acres. Note that fires commonly occur in similar areas over the years - this means it's quite a pain to separate a split geographically. On a smaller fully disjoint set we got closer to (revising) IOU. Also note that our metrics were calculated using a 512x512 scene crop. Most fires at 30m res fit into about 512x512 but larger ones often won't. 
+(3 best pairs within ~90-120 days pre/post and all their valid permutations)
+It tends to perform very well and was measured with a 88% IOU
+on held out fires. it was only trained on fires greater than 100 acres. Note that fires commonly occur in similar areas over the years - this means it's quite a pain to seperate a split geographically. On a smaller fully disjoint set where we evaluate on the whole scene (very wide AOI) we got closer to 80% IOU. So the model does very well on tighter AOIs but you may find some degradation on very wide AOIs - this is mostly landcover change (tillage, forest removal). 
 
 Both models used refined WFIGS permiters. by taking a rough final perimeter and 
 refining it using dnbr we can more readily isolate the positve burn signal and reduce unburned island noise inherent in field perimeters.
