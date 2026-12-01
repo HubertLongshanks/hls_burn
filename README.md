@@ -5,11 +5,17 @@
 ![burn segmentation in notebooks](segment.png)
 
 Map burn scars from a pre-fire and a post-fire scene of NASA's Harmonized Landsat
-Sentinel-2 (HLS, 30 m). Scenes are searched and read from Microsoft Planetary Computer,
+Sentinel-2 (HLS, 30 m). Scenes are searched and read from Microsoft Planetary Computer and we only pick the clearest ones in a given date range for your AOI,
 so all you need is an area and the fire's dates.
 
+This library is intended to be a full-cycle solution for moderately technical staff.
+we support the full workflow from getting the best imagery available to segmentation and editing of the burn scar.
+Because the library is built to work off of bi-temporal image pairs and automaically ignores
+water, snow, ice and other such occlusions. We can offer performance that typically exceeds single image methods without adding significant user compelxity.
+You can go from AOI to vector boundary in under a minute.
+
 There are three segmenters, and they all work the same way: `segment()` gives a class
-raster, `polygonize()` gives a GeoDataFrame.
+raster, `polygonize()` gives a GeoDataFrame. You can also export results as raster masks.
 
 | segmenter | method | classes |
 |---|---|---|
@@ -31,7 +37,7 @@ Python 3.11+.
 ## Usage
 
 The steps below follow `examples.ipynb`, which maps a February 2026 fire near Lake
-Okeechobee.
+Okeechobee. If you're curious, follow along with that notebook as a guide for the library. 
 
 ### Get scenes
 
@@ -125,9 +131,9 @@ e.g. fields. It's reliance on computed features (dnbr, rbr, etc...)
 also limit it. A good model, and cheap to run.
 
 The UNET was trained on multi temporal image pairs.
-(3 best pairs within ~90-120 days pre/post and all thier valid permutations)
-It tends to perform very well and was measured with a ~90% IOU
-on held out fires. it was only trained on fires greater than 250 acres.
+(3 best pairs within ~90-120 days pre/post and all their valid permutations)
+It tends to perform very well and was measured with a 88% IOU
+on held out fires. it was only trained on fires greater than 100 acres. Note that fires commonly occur in similar areas over the years - this means it's quite a pain to seperate a split geographically. On a smaller fully disjoint set where we evaluate on the whole scene (very wide AOI) we got closer to 80% IOU. So the model does very well on tighter AOIs but you may find some degradation on very wide AOIs - this is mostly landcover change (tillage, forest removal). 
 
 Both models used refined WFIGS permiters. by taking a rough final perimeter and 
 refining it using dnbr we can more readily isolate the positve burn signal and reduce unburned island noise inherent in field perimeters.
