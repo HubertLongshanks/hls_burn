@@ -22,6 +22,7 @@ classifiers = [
 ]
 # minimums are the versions this was developed and tested with
 dependencies = [
+    "scikit-learn>=1.9",
     "numpy>=2.5",
     "scipy>=1.18",
     "pandas>=3.0",
@@ -63,10 +64,7 @@ map = [
     "pillow>=12.3",
 ]
 
-# training SklearnSegmenter with your own scikit-learn estimator
-sklearn = ["scikit-learn>=1.9"]
-
-all = ["hls-burn[deep,map,sklearn]"]
+all = ["hls-burn[deep,map]"]
 
 [project.urls]
 "U-Net model" = "https://huggingface.co/hughbertlongshanks/unet-burn-hls"
